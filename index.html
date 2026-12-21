@@ -4,7 +4,26 @@
 <title>Kyle Chat</title><meta name="theme-color" content="#0b141a">
 <link rel="icon" id="appIcon">
 <script>
-const kyleIcon="https://ui-avatars.com/api/?size=512&background=25d366&color=ffffff&bold=true&name=KC";
+const iconCanvas=document.createElement("canvas");
+iconCanvas.width=512;iconCanvas.height=512;
+const x=iconCanvas.getContext("2d");
+const g=x.createLinearGradient(0,0,512,512);
+g.addColorStop(0,"#25d366");g.addColorStop(1,"#128c7e");
+x.fillStyle=g;x.beginPath();x.arc(256,256,256,0,7);x.fill();
+x.strokeStyle="#ffffff";x.lineWidth=34;
+x.beginPath();x.arc(256,256,158,0,7);x.stroke();
+x.fillStyle="#ffffff";x.font="170px Arial";
+x.textAlign="center";x.textBaseline="middle";x.fillText("☎",256,270);
+x.beginPath();x.moveTo(150,390);x.lineTo(105,470);x.lineTo(215,430);
+x.closePath();x.fillStyle="#ffffff";x.fill();
+x.fillStyle="#dc2626";x.beginPath();
+x.moveTo(285,92);x.quadraticCurveTo(405,35,455,105);
+x.quadraticCurveTo(380,128,320,145);x.closePath();x.fill();
+x.fillStyle="#ffffff";x.beginPath();x.arc(455,108,34,0,7);x.fill();
+x.save();x.translate(350,132);x.rotate(.18);x.fillRect(-95,-20,190,42);x.restore();
+x.font="42px Arial";x.fillText("❄",92,112);x.fillText("❄",425,405);
+x.fillText("✨",92,405);x.fillText("⭐",420,250);
+const kyleIcon=iconCanvas.toDataURL("image/png");
 document.getElementById("appIcon").href=kyleIcon;
 const manifest={name:"Kyle Chat",short_name:"Kyle Chat",start_url:"./index.html",scope:"./",display:"standalone",background_color:"#0b141a",theme_color:"#0b141a",icons:[{src:kyleIcon,sizes:"512x512",type:"image/png",purpose:"any"}]};
 const mlink=document.createElement("link");mlink.rel="manifest";
@@ -40,10 +59,10 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 .flake{position:absolute;top:-30px;color:#fff;opacity:.9;text-shadow:0 0 8px #fff,0 0 18px #7dd3fc;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) translateX(45px) rotate(360deg)}}
 #xmasBadge{position:fixed;top:74px;right:14px;z-index:46;background:linear-gradient(90deg,#b91c1c,#16a34a,#b91c1c);background-size:200% 100%;color:#fff;font-weight:bold;padding:9px 14px;border-radius:24px;font-size:14px;border:2px solid #facc15;pointer-events:none;box-shadow:0 0 12px #facc15,0 0 26px #22c55e;animation:xmasGlow 1.6s ease-in-out infinite alternate,xmasMove 3s linear infinite}
-@keyframes xmasGlow{from{transform:scale(1);box-shadow:0 0 10px #facc15,0 0 20px #ef4444}to{transform:scale(1.07);box-shadow:0 0 20px #facc15,0 0 38px #22c55e}}
+@keyframes xmasGlow{from{transform:scale(1)}to{transform:scale(1.07)}}
 @keyframes xmasMove{to{background-position:200% 0}}
 .neonStar{position:fixed;top:-20px;z-index:44;pointer-events:none;font-size:26px;filter:drop-shadow(0 0 8px #facc15) drop-shadow(0 0 18px #f472b6);animation:shoot linear infinite}
-@keyframes shoot{0%{transform:translate(0,0) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translate(-75vw,72vh) rotate(-260deg);opacity:0}}
+@keyframes shoot{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(-75vw,72vh) rotate(-260deg);opacity:0}}
 #splash{position:fixed;inset:0;background:linear-gradient(180deg,#25d366,#128c7e);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .5s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .logo{width:150px;height:150px;border:11px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:72px;position:relative}
@@ -83,7 +102,6 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 .del{background:none;padding:0 0 0 8px;font-size:13px}
 .quote{background:rgba(0,0,0,.28);border-left:4px solid #25d366;border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:13px}
 .quote b{color:#25d366;display:block}
-.reactions span{background:rgba(0,0,0,.35);border-radius:14px;padding:3px 8px;margin-right:5px}
 .reactpick{background:#111b21;border-radius:22px;padding:7px 10px;margin-top:7px;font-size:23px;white-space:nowrap}
 .reactpick span{cursor:pointer;margin:0 4px}
 #replyBar{background:#1c262d;padding:10px 14px;display:flex;gap:10px;align-items:center}
@@ -117,21 +135,18 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-120px);background:#1f2c34;padding:14px 18px;border-radius:16px;z-index:100;width:92%;max-width:460px;transition:.35s}
 #toast.show{transform:translateX(-50%) translateY(0)}#toast b{color:#25d366}
 </style></head><body>
-<div id="toast"></div>
-<div id="snow"></div>
+<div id="toast"></div><div id="snow"></div>
 <div id="xmasBadge">🎄 Merry Christmas 🎅</div>
 <div id="splash"><div class="logo">☎</div><h2>Kyle Chat</h2>
 <div class="from">from<b>KYLE TECH</b></div></div>
-
 <div id="welcome" class="hidden">
 <div class="art"><div class="bubble1"></div><div class="bubble2"><i></i><i style="width:65%"></i></div>
 <div class="phone">📞</div><div class="globe">🌍</div><div class="heart">💚</div><div class="lock">🔒</div></div>
 <h1>Welcome to Kyle Chat</h1>
-<p>Read our <b>Privacy Policies</b>. Tap "Agree and continue" to accept our <b>Terms of Service</b>.</p>
+<p>Read our <b>Privacy Policy</b>. Tap "Agree and continue" to accept our <b>Terms of Service</b>.</p>
 <div class="lang">🌐&nbsp; English &nbsp;⌄</div>
 <button id="agree">Agree and continue</button>
 <div class="from2">from<br><b>KYLE TECH</b></div></div>
-
 <div id="auth" class="hidden">
 <h1>Enter your phone number</h1>
 <p>Kyle Chat will need to verify your phone number. <b>What's my number?</b></p>
@@ -146,9 +161,8 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 <div class="phonerow"><input id="code" value="+ 255" readonly>
 <input id="phone" type="tel" inputmode="numeric" placeholder="Phone number"></div>
 <input id="name" class="lineinput" placeholder="Your name">
-<input id="pin" class="lineinput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (namba 6)">
+<input id="pin" class="lineinput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (6 digits)">
 <button id="next">Next</button><p id="error"></p></div>
-
 <div id="home" class="hidden">
 <header><span>Kyle Chat</span><span style="margin-left:auto"></span>
 <button class="headbtn" id="headCamera">📷</button><button class="headbtn" id="headMenu">⋮</button>
@@ -160,26 +174,20 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 </div></header>
 <div id="tab-chats" class="wrap">
 <input id="search" placeholder="🔎  Search">
-<div class="chips">
-<button data-filter="all" class="active">All</button>
-<button data-filter="unread">Unread</button>
-<button data-filter="groups">Groups</button>
-</div>
-<div id="users"></div>
-<button id="fab">💬</button>
-</div>
+<div class="chips"><button data-filter="all" class="active">All</button>
+<button data-filter="unread">Unread</button><button data-filter="groups">Groups</button></div>
+<div id="users"></div><button id="fab">💬</button></div>
 <div id="tab-updates" class="wrap hidden"><h2>Updates</h2>
-<input id="statusText" placeholder="Andika status yako...">
-<button class="full" id="postStatus">Weka Status</button>
-<button class="full" id="postStatusPhoto">📷 Weka Status ya Picha</button>
+<input id="statusText" placeholder="Write your status...">
+<button class="full" id="postStatus">Post Status</button>
+<button class="full" id="postStatusPhoto">📷 Post Photo Status</button>
 <div id="statuses"></div></div>
 <div id="tab-communities" class="wrap hidden"><h2>Communities</h2>
-<button class="full" id="createCommunity">➕ Tengeneza Community</button>
+<button class="full" id="createCommunity">➕ Create Community</button>
 <div id="communities"></div></div>
 <div id="tab-calls" class="wrap hidden"><h2>Calls</h2>
-<p class="hint">Bonyeza 📞 audio, 🎥 video.</p><div id="callUsers"></div></div>
+<p class="hint">Tap 📞 for audio call, 🎥 for video call.</p><div id="callUsers"></div></div>
 </div>
-
 <div id="chat" class="hidden">
 <header><button id="back">←</button><img id="chatPhoto">
 <span><span id="chatName"></span><span id="typing"></span></span></header>
@@ -188,25 +196,20 @@ input,select{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none
 <div class="sendbar"><button id="emojiBtn">😊</button><button id="photoBtn">📷</button>
 <input id="text" placeholder="Message">
 <button id="mic">🎤</button><button id="send">➤</button></div></div>
-
 <div id="callScreen" class="hidden"><h2 id="callTitle">Calling...</h2>
 <video id="remoteVideo" autoplay playsinline></video>
 <video id="localVideo" autoplay playsinline muted></video>
 <br><button id="endCall">📞 End Call</button></div>
-
 <div id="modal" class="hidden"><div id="modalBox"><div id="modalContent"></div>
-<button class="full" id="modalClose">Funga</button></div></div>
-
+<button class="full" id="modalClose">Close</button></div></div>
 <nav id="nav" class="hidden">
 <button data-tab="chats" class="active"><span>💬</span>Chats<em id="chatBadge" class="badge hidden"></em></button>
 <button data-tab="updates"><span>⭕</span>Updates</button>
 <button data-tab="communities"><span>👥</span>Communities</button>
 <button data-tab="calls"><span>📞</span>Calls</button></nav>
-
 <input type="file" id="profileFile" accept="image/*" class="hidden">
 <input type="file" id="imageFile" accept="image/*" class="hidden">
 <input type="file" id="statusFile" accept="image/*" class="hidden">
-
 <script>
 setTimeout(()=>document.getElementById("splash").classList.add("hide"),2500);
 const snow=document.getElementById("snow"),flakes=["❄","❅","❆","•"];
@@ -222,7 +225,6 @@ s.style.right=(Math.random()*45)+"vw";
 s.style.animationDuration=(3.5+Math.random()*3)+"s";
 s.style.animationDelay=(i*1.4)+"s";document.body.appendChild(s);}
 </script>
-
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -242,15 +244,15 @@ function checkNext(){$("next").classList.toggle("ready",$("phone").value.replace
 $("country").onchange=()=>{$("code").value="+ "+$("country").value;checkNext();};
 $("phone").oninput=checkNext;$("pin").oninput=checkNext;
 $("next").onclick=async()=>{const phone=fullPhone(),pin=$("pin").value,name=$("name").value.trim();
-if(phone.length<11){$("error").textContent="Andika namba sahihi";return;}
-if(pin.length!==6){$("error").textContent="PIN lazima iwe namba 6";return;}
-const email=phone+"@kylechat.app",pass="kyle-"+pin;$("next").textContent="Subiri...";$("error").textContent="";
+if(phone.length<11){$("error").textContent="Enter a valid phone number";return;}
+if(pin.length!==6){$("error").textContent="PIN must be 6 digits";return;}
+const email=phone+"@kylechat.app",pass="kyle-"+pin;$("next").textContent="Please wait...";$("error").textContent="";
 try{await signInWithEmailAndPassword(auth,email,pass);}
 catch(e){try{const r=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(r.user,{displayName:name||("+"+phone)});}
-catch(e2){$("error").textContent=e2.code==="auth/email-already-in-use"?"PIN si sahihi kwa namba hii":"Imeshindikana: "+e2.message;$("next").textContent="Next";return;}}
+catch(e2){$("error").textContent=e2.code==="auth/email-already-in-use"?"Incorrect PIN for this number":"Failed: "+e2.message;$("next").textContent="Next";return;}}
 myPhone="+"+phone;localStorage.setItem("kylePhone",myPhone);agreed=true;localStorage.setItem("kyleAgreed","1");
 if(me&&name)await updateProfile(me,{displayName:name});$("next").textContent="Next";};
-async function enableNotifications(){if(!("Notification"in window))return;const p=await Notification.requestPermission();if(p==="granted")notify("Kyle Chat","Notifications zimewashwa 🔔");}
+async function enableNotifications(){if(!("Notification"in window))return;const p=await Notification.requestPermission();if(p==="granted")notify("Kyle Chat","Notifications are on 🔔");}
 function notify(title,body){const t=$("toast");t.innerHTML="🔔 <b></b><br><span></span>";t.querySelector("b").textContent=title;t.querySelector("span").textContent=body;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4500);t.onclick=()=>{t.classList.remove("show");if(me)show("home");};
 try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}
 if("Notification"in window&&Notification.permission==="granted"){const o={body,icon:kyleIcon,vibrate:[200,100,200]};
@@ -269,32 +271,32 @@ if(me&&users.length)renderUsers();if(first){first=false;return;}
 snap.docChanges().forEach(c=>{if(c.type!=="added")return;const m=c.doc.data(),path=c.doc.ref.path;
 if(!me||m.uid===me.uid)return;if(path.startsWith("chats/")&&!path.includes(me.uid))return;
 const here=!$("chat").classList.contains("hidden")&&((curType==="group"&&path.startsWith("messages/"))||path.includes("/"+cur+"/"));
-if(here&&!document.hidden)return;notify(m.name||"Kyle Chat",m.text||(m.image?"📷 Ametuma picha":"🎤 Voice note"));});});
+if(here&&!document.hidden)return;notify(m.name||"Kyle Chat",m.text||(m.image?"📷 Sent a photo":"🎤 Voice message"));});});
 let fs=true;onSnapshot(collection(db,"statuses"),snap=>{if(fs){fs=false;return;}
 snap.docChanges().forEach(c=>{if(c.type!=="added")return;const s=c.doc.data();
-if(me&&s.uid!==me.uid)notify("⭕ Status mpya",(s.name||"Mtu")+" ameweka status");});});}
+if(me&&s.uid!==me.uid)notify("⭕ New status",(s.name||"Someone")+" posted a status");});});}
 $("headMenu").onclick=e=>{e.stopPropagation();$("menu").classList.toggle("hidden");};
 document.addEventListener("click",e=>{if(!$("menu").contains(e.target))$("menu").classList.add("hidden");});
 $("headCamera").onclick=()=>$("statusFile").click();$("mNotify").onclick=enableNotifications;
 function modal(html){$("modalContent").innerHTML=html;$("modal").classList.remove("hidden");}
 $("modalClose").onclick=()=>$("modal").classList.add("hidden");
-$("mNewGroup").onclick=async()=>{const n=prompt("Jina la group:");if(!n)return;const r=await addDoc(collection(db,"communities"),{name:n,owner:me.uid,createdAt:Date.now()});openChat(r.id,n,avatar(n),"community");};
-$("mBroadcast").onclick=async()=>{const t=prompt("Broadcast kwa watu wote:");if(!t)return;
+$("mNewGroup").onclick=async()=>{const n=prompt("Group name:");if(!n)return;const r=await addDoc(collection(db,"communities"),{name:n,owner:me.uid,createdAt:Date.now()});openChat(r.id,n,avatar(n),"community");};
+$("mBroadcast").onclick=async()=>{const t=prompt("Broadcast to everyone:");if(!t)return;
 for(const u of users.filter(x=>x.uid!==me.uid)){const id=[me.uid,u.uid].sort().join("_");
-await addDoc(collection(db,"chats",id,"messages"),{text:t,name:me.displayName,uid:me.uid,seenBy:[me.uid],createdAt:serverTimestamp()});}alert("Broadcast imetumwa ✅");};
+await addDoc(collection(db,"chats",id,"messages"),{text:t,name:me.displayName,uid:me.uid,seenBy:[me.uid],createdAt:serverTimestamp()});}alert("Broadcast sent ✅");};
 $("mLinked").onclick=()=>modal("<h2>Linked devices</h2><div class='item'>📱 "+navigator.platform+"</div><div class='item'>https://pasitomanyau.github.io/kyle-chat/</div>");
 $("mStarred").onclick=()=>{modal("<h2>⭐ Starred</h2><div id='starList'></div>");
-onSnapshot(query(collection(db,"users",me.uid,"starred"),orderBy("createdAt","desc")),s=>{const b=$("starList");if(!b)return;b.innerHTML=s.empty?"<p class='hint'>Hakuna starred.</p>":"";
-s.forEach(x=>{const m=x.data(),d=document.createElement("div");d.className="item";d.innerHTML="<b></b><div></div>";d.querySelector("b").textContent=m.name||"";d.querySelector("div").textContent=m.text||"📷 Picha";
+onSnapshot(query(collection(db,"users",me.uid,"starred"),orderBy("createdAt","desc")),s=>{const b=$("starList");if(!b)return;b.innerHTML=s.empty?"<p class='hint'>No starred messages.</p>":"";
+s.forEach(x=>{const m=x.data(),d=document.createElement("div");d.className="item";d.innerHTML="<b></b><div></div>";d.querySelector("b").textContent=m.name||"";d.querySelector("div").textContent=m.text||"📷 Photo";
 if(m.image){const i=document.createElement("img");i.src=m.image;d.appendChild(i);}b.appendChild(d);});});};
-$("mReadAll").onclick=()=>alert("Chats zote zimesomwa ✓✓");
-$("mEvents").onclick=()=>{modal("<h2>📅 Events</h2><input id='evT' placeholder='Jina la event'><input id='evD' type='datetime-local'><button class='full' id='evAdd'>Tengeneza</button><div id='evList'></div>");
+$("mReadAll").onclick=()=>alert("All chats marked as read ✓✓");
+$("mEvents").onclick=()=>{modal("<h2>📅 Events</h2><input id='evT' placeholder='Event name'><input id='evD' type='datetime-local'><button class='full' id='evAdd'>Create</button><div id='evList'></div>");
 $("evAdd").onclick=async()=>{if($("evT").value)await addDoc(collection(db,"events"),{title:$("evT").value,date:$("evD").value,by:me.displayName,createdAt:Date.now()});};
 onSnapshot(query(collection(db,"events"),orderBy("createdAt","desc")),s=>{const b=$("evList");if(!b)return;b.innerHTML="";
 s.forEach(x=>{const e=x.data(),d=document.createElement("div");d.className="item";d.textContent="📅 "+e.title+" • "+(e.date?new Date(e.date).toLocaleString():"");b.appendChild(d);});});};
-$("mSettings").onclick=()=>{modal("<h2>⚙️ Settings</h2><p class='hint'>"+myPhone+"</p><input id='setName'><button class='full' id='setSave'>Hifadhi Jina</button><button class='full' id='setPhoto'>📷 Profile Picture</button><button class='full' id='setNotify'>🔔 Notifications</button><button class='full' id='setLogout' style='background:#f15c6d'>Logout</button>");
+$("mSettings").onclick=()=>{modal("<h2>⚙️ Settings</h2><p class='hint'>"+myPhone+"</p><input id='setName'><button class='full' id='setSave'>Save Name</button><button class='full' id='setPhoto'>📷 Profile Picture</button><button class='full' id='setNotify'>🔔 Notifications</button><button class='full' id='setLogout' style='background:#f15c6d'>Log out</button>");
 $("setName").value=me.displayName||"";
-$("setSave").onclick=async()=>{const n=$("setName").value.trim();if(!n)return;await updateProfile(me,{displayName:n});await setDoc(doc(db,"users",me.uid),{name:n},{merge:true});alert("Jina limebadilishwa ✅");};
+$("setSave").onclick=async()=>{const n=$("setName").value.trim();if(!n)return;await updateProfile(me,{displayName:n});await setDoc(doc(db,"users",me.uid),{name:n},{merge:true});alert("Name updated ✅");};
 $("setPhoto").onclick=()=>$("profileFile").click();$("setNotify").onclick=enableNotifications;
 $("setLogout").onclick=async()=>{$("modal").classList.add("hidden");await setOnline(false);await signOut(auth);show("auth");};};
 "😂🤣😍❤️🔥👍👏🙏😭😎🥳🎉💯👀🤔😴🤯👌🙌💪😘🥰😅😇🤩😜".match(/./gu).forEach(e=>{const s=document.createElement("span");s.textContent=e;s.onclick=()=>{$("text").value+=e;$("text").focus();};$("emojis").appendChild(s);});
@@ -302,12 +304,12 @@ $("emojiBtn").onclick=()=>$("emojis").classList.toggle("hidden");
 function compress(file,max=700){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
 img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.72));};
 img.onerror=rej;img.src=url;});}
-$("profileFile").onchange=async e=>{if(!e.target.files[0])return;myPhoto=await compress(e.target.files[0],300);await setDoc(doc(db,"users",me.uid),{photo:myPhoto},{merge:true});};
+$("profileFile").onchange=async e=>{if(!e.target.files[0])return;myPhoto=await compress(e.target.files[0],300);await setDoc(doc(db,"users",me.uid),{photo:myPhoto},{merge:true});alert("Profile picture updated ✅");};
 async function setOnline(on){if(me)await setDoc(doc(db,"users",me.uid),{online:on,lastSeen:Date.now()},{merge:true});}
 setInterval(()=>{if(me&&!document.hidden)setOnline(true);},20000);
 document.addEventListener("visibilitychange",()=>setOnline(!document.hidden));
 const isOn=u=>u.online&&Date.now()-(u.lastSeen||0)<45000;
-function statusText(u){if(isOn(u))return"🟢 Online";if(!u.lastSeen)return u.phone||"";const m=Math.floor((Date.now()-u.lastSeen)/60000);return m<1?"Alionekana sasa hivi":"Alionekana dakika "+m+" zilizopita";}
+function statusText(u){if(isOn(u))return"🟢 Online";if(!u.lastSeen)return u.phone||"";const m=Math.floor((Date.now()-u.lastSeen)/60000);return m<1?"Last seen just now":"Last seen "+m+" minutes ago";}
 function fmtTime(t){if(!t)return"";const d=new Date(t),now=new Date();
 if(d.toDateString()===now.toDateString())return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const y=new Date(now);y.setDate(now.getDate()-1);if(d.toDateString()===y.toDateString())return"Yesterday";
@@ -319,13 +321,13 @@ const time=d.querySelector(".time");time.textContent=last?fmtTime(last.time):"";
 if(count){const b=document.createElement("span");b.className="badge";b.textContent=count;d.querySelector(".right").appendChild(b);}
 d.onclick=onclick;return d;}
 function renderUsers(){const q=$("search").value.toLowerCase(),box=$("users");box.innerHTML="";const rows=[];
-if(filterMode!=="unread"||unread.group)rows.push({time:lastMsg.group?lastMsg.group.time:0,el:chatRow(avatar("Group"),"🌍 Group Chat","Watu wote","group",()=>openChat("group","Group Chat",avatar("Group"),"group"))});
+if(filterMode!=="unread"||unread.group)rows.push({time:lastMsg.group?lastMsg.group.time:0,el:chatRow(avatar("Group"),"🌍 Group Chat","Everyone","group",()=>openChat("group","Group Chat",avatar("Group"),"group"))});
 communities.forEach(c=>{if(filterMode==="unread"&&!unread[c.id])return;if(q&&!c.name.toLowerCase().includes(q))return;
 rows.push({time:lastMsg[c.id]?lastMsg[c.id].time:0,el:chatRow(avatar(c.name),c.name,"Group",c.id,()=>openChat(c.id,c.name,avatar(c.name),"community"))});});
 if(filterMode!=="groups")users.filter(u=>u.uid!==me.uid&&((u.name||"").toLowerCase().includes(q)||(u.phone||"").includes(q))&&(filterMode!=="unread"||unread[u.uid]))
-.forEach(u=>rows.push({time:lastMsg[u.uid]?lastMsg[u.uid].time:0,el:chatRow(u.photo||avatar(u.name),u.name||u.phone||"Mtumiaji",statusText(u),u.uid,()=>openChat([me.uid,u.uid].sort().join("_"),u.name||u.phone,u.photo||avatar(u.name),"chat"))}));
+.forEach(u=>rows.push({time:lastMsg[u.uid]?lastMsg[u.uid].time:0,el:chatRow(u.photo||avatar(u.name),u.name||u.phone||"User",statusText(u),u.uid,()=>openChat([me.uid,u.uid].sort().join("_"),u.name||u.phone,u.photo||avatar(u.name),"chat"))}));
 rows.sort((a,b)=>b.time-a.time).forEach(r=>box.appendChild(r.el));
-if(!rows.length)box.innerHTML="<p class='hint'>Hakuna chat hapa.</p>";renderCalls();}
+if(!rows.length)box.innerHTML="<p class='hint'>No chats here.</p>";renderCalls();}
 function renderCalls(){const box=$("callUsers");box.innerHTML="";
 users.filter(u=>u.uid!==me.uid).forEach(u=>{const d=document.createElement("div");d.className="user";
 d.innerHTML="<img><div class='mid'><b></b><small></small></div><div class='callbtns'><button>📞</button><button>🎥</button></div>";
@@ -334,14 +336,14 @@ const b=d.querySelectorAll(".callbtns button");b[0].onclick=()=>startCall(u,fals
 $("search").oninput=renderUsers;
 $("postStatus").onclick=async()=>{const t=$("statusText").value.trim();if(!t)return;$("statusText").value="";await addDoc(collection(db,"statuses"),{uid:me.uid,name:me.displayName,photo:myPhoto,text:t,createdAt:Date.now()});};
 $("postStatusPhoto").onclick=()=>$("statusFile").click();
-$("statusFile").onchange=async e=>{if(!e.target.files[0])return;await addDoc(collection(db,"statuses"),{uid:me.uid,name:me.displayName,photo:myPhoto,image:await compress(e.target.files[0]),text:$("statusText").value,createdAt:Date.now()});alert("Status imewekwa ✅");};
+$("statusFile").onchange=async e=>{if(!e.target.files[0])return;await addDoc(collection(db,"statuses"),{uid:me.uid,name:me.displayName,photo:myPhoto,image:await compress(e.target.files[0]),text:$("statusText").value,createdAt:Date.now()});alert("Status posted ✅");};
 function listenStatuses(){onSnapshot(query(collection(db,"statuses"),orderBy("createdAt","desc")),snap=>{
 statusUnsubs.forEach(u=>u());statusUnsubs=[];const box=$("statuses");box.innerHTML="";
 snap.forEach(s=>{const st=s.data();if(Date.now()-st.createdAt>86400000)return;const ref=s.ref;
 if(st.uid!==me.uid)setDoc(doc(ref,"views",me.uid),{uid:me.uid,name:me.displayName,photo:myPhoto,viewedAt:Date.now()},{merge:true}).catch(()=>{});
 const d=document.createElement("div");d.className="status";
 d.innerHTML="<div class='user'><img><div class='mid'><b></b><small></small></div></div>";
-d.querySelector("img").src=st.photo||avatar(st.name);d.querySelector("b").textContent=st.uid===me.uid?"Status yangu":st.name;
+d.querySelector("img").src=st.photo||avatar(st.name);d.querySelector("b").textContent=st.uid===me.uid?"My Status":st.name;
 d.querySelector("small").textContent=new Date(st.createdAt).toLocaleTimeString();
 if(st.text){const p=document.createElement("p");p.textContent=st.text;d.appendChild(p);}
 if(st.image){const i=document.createElement("img");i.className="main";i.src=st.image;d.appendChild(i);}
@@ -349,24 +351,24 @@ const act=document.createElement("div");act.className="actions";
 const like=document.createElement("button"),com=document.createElement("button"),view=document.createElement("button");
 like.textContent="🤍 0";com.textContent="💬 0";view.textContent="👁 0";act.append(like,com,view);d.appendChild(act);
 const cbox=document.createElement("div");cbox.className="hidden";const clist=document.createElement("div"),bar=document.createElement("div");bar.className="commentbar";
-const inp=document.createElement("input");inp.placeholder="Andika comment...";const sb=document.createElement("button");sb.textContent="➤";
+const inp=document.createElement("input");inp.placeholder="Write a comment...";const sb=document.createElement("button");sb.textContent="➤";
 bar.append(inp,sb);cbox.append(clist,bar);d.appendChild(cbox);com.onclick=()=>{cbox.classList.toggle("hidden");inp.focus();};
 async function postC(){const t=inp.value.trim();if(!t)return;inp.value="";await addDoc(collection(ref,"comments"),{uid:me.uid,name:me.displayName,text:t,createdAt:Date.now()});}
 sb.onclick=postC;inp.onkeydown=e=>{if(e.key==="Enter")postC();};
 like.onclick=async()=>{const r=doc(ref,"likes",me.uid),x=await getDoc(r);if(x.exists())await deleteDoc(r);else await setDoc(r,{uid:me.uid,name:me.displayName,photo:myPhoto,likedAt:Date.now()});};
 let viewers=[];view.onclick=()=>{modal("<h2>👁 Viewers ("+viewers.length+")</h2><div id='vList'></div>");const l=$("vList");
-if(!viewers.length)l.innerHTML="<p class='hint'>Bado hakuna aliyeiona.</p>";
+if(!viewers.length)l.innerHTML="<p class='hint'>No one has viewed this yet.</p>";
 viewers.forEach(v=>{const r=document.createElement("div");r.className="user";r.innerHTML="<img><div class='mid'><b></b><small></small></div>";
-r.querySelector("img").src=v.photo||avatar(v.name);r.querySelector("b").textContent=v.name||"Mtumiaji";
+r.querySelector("img").src=v.photo||avatar(v.name);r.querySelector("b").textContent=v.name||"User";
 r.querySelector("small").textContent=v.viewedAt?new Date(v.viewedAt).toLocaleTimeString():"";l.appendChild(r);});};
 statusUnsubs.push(onSnapshot(collection(ref,"views"),vs=>{viewers=vs.docs.map(x=>x.data());view.textContent="👁 "+viewers.length;}));
 statusUnsubs.push(onSnapshot(collection(ref,"likes"),ls=>{like.textContent=(ls.docs.some(x=>x.id===me.uid)?"❤️ ":"🤍 ")+ls.size;}));
 statusUnsubs.push(onSnapshot(query(collection(ref,"comments"),orderBy("createdAt")),cs=>{com.textContent="💬 "+cs.size;
-clist.innerHTML=cs.empty?"<p class='hint'>Hakuna comment bado.</p>":"";
+clist.innerHTML=cs.empty?"<p class='hint'>No comments yet.</p>":"";
 cs.forEach(c=>{const cm=c.data(),r=document.createElement("div");r.className="comment";r.innerHTML="<b></b> <span></span>";
 r.querySelector("b").textContent=cm.name;r.querySelector("span").textContent=cm.text;clist.appendChild(r);});}));
 box.appendChild(d);});});}
-$("createCommunity").onclick=async()=>{const n=prompt("Jina la community:");if(!n)return;await addDoc(collection(db,"communities"),{name:n,owner:me.uid,createdAt:Date.now()});};
+$("createCommunity").onclick=async()=>{const n=prompt("Community name:");if(!n)return;await addDoc(collection(db,"communities"),{name:n,owner:me.uid,createdAt:Date.now()});};
 function listenCommunities(){onSnapshot(collection(db,"communities"),snap=>{
 communities=snap.docs.map(d=>({id:d.id,...d.data()}));const box=$("communities");box.innerHTML="";
 communities.forEach(c=>box.appendChild(chatRow(avatar(c.name),c.name,"Community / Group",c.id,()=>openChat(c.id,c.name,avatar(c.name),"community"))));
@@ -376,8 +378,8 @@ async function sendTyping(){if(!me||!cur||Date.now()-lastTyping<2000)return;last
 await setDoc(doc(db,"typing",typingKey()+"_"+me.uid),{chat:typingKey(),uid:me.uid,name:me.displayName,at:Date.now()}).catch(()=>{});}
 function listenTyping(){if(typingUnsub)typingUnsub();typingUnsub=onSnapshot(collection(db,"typing"),snap=>{const names=[];
 snap.forEach(d=>{const t=d.data();if(t.chat===typingKey()&&t.uid!==me.uid&&Date.now()-t.at<4000)names.push(t.name);});
-$("typing").textContent=names.length?names.join(", ")+" anaandika...":"";});}
-function setReply(m){replyTo={name:m.name||"Mtumiaji",text:m.text||(m.image?"📷 Picha":"🎤 Voice note")};
+$("typing").textContent=names.length?names.join(", ")+" is typing...":"";});}
+function setReply(m){replyTo={name:m.name||"User",text:m.text||(m.image?"📷 Photo":"🎤 Voice message")};
 $("replyText").innerHTML="<b></b><span></span>";$("replyText").querySelector("b").textContent=replyTo.name;
 $("replyText").querySelector("span").textContent=replyTo.text;$("replyBar").classList.remove("hidden");$("text").focus();}
 function clearReply(){replyTo=null;$("replyBar").classList.add("hidden");}
@@ -400,9 +402,9 @@ const meta=document.createElement("div");meta.className="meta";
 const rb=document.createElement("button");rb.className="del";rb.textContent="😀";rb.onclick=()=>pick.classList.toggle("hidden");meta.appendChild(rb);
 const rp=document.createElement("button");rp.className="del";rp.textContent="↩";rp.onclick=()=>setReply(m);meta.appendChild(rp);
 const star=document.createElement("button");star.className="del";star.textContent="⭐";
-star.onclick=async()=>{await addDoc(collection(db,"users",me.uid,"starred"),{name:m.name||"",text:m.text||"",image:m.image||"",createdAt:Date.now()});alert("Imehifadhiwa ⭐");};meta.appendChild(star);
+star.onclick=async()=>{await addDoc(collection(db,"users",me.uid,"starred"),{name:m.name||"",text:m.text||"",image:m.image||"",createdAt:Date.now()});alert("Saved to Starred ⭐");};meta.appendChild(star);
 if(m.uid===me.uid){const read=(m.seenBy||[]).some(x=>x!==me.uid);const tick=document.createElement("span");tick.className="tick"+(read?" read":"");tick.textContent=read?"✓✓":"✓";meta.appendChild(tick);
-const del=document.createElement("button");del.className="del";del.textContent="🗑";del.onclick=async()=>{if(confirm("Futa message hii?"))await deleteDoc(s.ref);};meta.appendChild(del);}
+const del=document.createElement("button");del.className="del";del.textContent="🗑";del.onclick=async()=>{if(confirm("Delete this message?"))await deleteDoc(s.ref);};meta.appendChild(del);}
 d.appendChild(meta);$("messages").appendChild(d);
 if(m.uid!==me.uid&&!(m.seenBy||[]).includes(me.uid))updateDoc(s.ref,{seenBy:arrayUnion(me.uid)}).catch(()=>{});});
 $("messages").scrollTop=$("messages").scrollHeight;});}
@@ -417,9 +419,9 @@ $("mic").onclick=async()=>{if(recorder&&recorder.state==="recording"){recorder.s
 try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);chunks=[];
 recorder.ondataavailable=e=>chunks.push(e.data);
 recorder.onstop=async()=>{$("mic").classList.remove("rec");$("mic").textContent="🎤";stream.getTracks().forEach(t=>t.stop());
-const blob=new Blob(chunks,{type:recorder.mimeType});if(blob.size>650000){alert("Voice note ni ndefu sana");return;}
+const blob=new Blob(chunks,{type:recorder.mimeType});if(blob.size>650000){alert("Voice message is too long");return;}
 const r=new FileReader();r.onload=()=>send({audio:r.result});r.readAsDataURL(blob);};
-recorder.start();$("mic").classList.add("rec");$("mic").textContent="⏹";}catch(e){alert("Ruhusu microphone kwanza");}};
+recorder.start();$("mic").classList.add("rec");$("mic").textContent="⏹";}catch(e){alert("Please allow microphone access first");}};
 let pc=null,localStream=null,callRef=null,callUnsubs=[];
 async function setupPeer(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video});$("localVideo").srcObject=localStream;
 pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
@@ -434,18 +436,18 @@ callUnsubs.push(onSnapshot(ref,async s=>{const d=s.data();if(!d)return;
 if(d.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(d.answer));$("callTitle").textContent=user.name||user.phone;}
 if(d.status==="ended")endCall(false);}));
 callUnsubs.push(onSnapshot(collection(ref,"answerCandidates"),s=>{s.docChanges().forEach(c=>{if(c.type==="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});}));}
-catch(e){alert("Call imeshindikana: "+e.message);endCall(false);}}
+catch(e){alert("Call failed: "+e.message);endCall(false);}}
 async function answerCall(ref,data){try{$("callTitle").textContent=data.fromName;await setupPeer(data.video);callRef=ref;
 pc.onicecandidate=e=>{if(e.candidate)addDoc(collection(ref,"answerCandidates"),e.candidate.toJSON());};
 await pc.setRemoteDescription(new RTCSessionDescription(data.offer));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
 await updateDoc(ref,{answer:{type:ans.type,sdp:ans.sdp},status:"answered"});
 callUnsubs.push(onSnapshot(collection(ref,"offerCandidates"),s=>{s.docChanges().forEach(c=>{if(c.type==="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));});}));
 callUnsubs.push(onSnapshot(ref,s=>{if(s.data()&&s.data().status==="ended")endCall(false);}));}
-catch(e){alert("Call imeshindikana: "+e.message);endCall(false);}}
+catch(e){alert("Call failed: "+e.message);endCall(false);}}
 function listenCalls(){onSnapshot(collection(db,"calls"),snap=>{snap.docChanges().forEach(c=>{const d=c.doc.data();
 if(c.type==="added"&&d.to===me.uid&&d.status==="ringing"&&Date.now()-d.createdAt<60000){
-notify("📞 Incoming call",d.fromName+" anakupigia");
-if(confirm("📞 "+d.fromName+" anakupigia. Pokea?"))answerCall(c.doc.ref,d);else updateDoc(c.doc.ref,{status:"ended"});}});});}
+notify("📞 Incoming call",d.fromName+" is calling you");
+if(confirm("📞 "+d.fromName+" is calling you. Answer?"))answerCall(c.doc.ref,d);else updateDoc(c.doc.ref,{status:"ended"});}});});}
 async function endCall(tell=true){if(tell&&callRef)await updateDoc(callRef,{status:"ended"}).catch(()=>{});
 callUnsubs.forEach(u=>u());callUnsubs=[];if(pc)pc.close();pc=null;
 if(localStream)localStream.getTracks().forEach(t=>t.stop());localStream=null;$("callScreen").classList.add("hidden");callRef=null;}
