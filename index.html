@@ -4,104 +4,194 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KYLE CHAT</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f2c34">
+<link rel="icon" href="https://ui-avatars.com/api/?size=192&background=00a884&color=fff&bold=true&name=KC">
 <style>
-body{font-family:Arial,sans-serif;background:#0b141a;color:#fff;margin:0}
-header{background:#1f2c34;padding:16px;font-size:22px;font-weight:bold;display:flex;justify-content:space-between}
-#auth,#chat{max-width:500px;margin:auto;padding:16px}
-input{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none;box-sizing:border-box}
-button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:10px;background:#00a884;color:#fff;font-size:16px;font-weight:bold}
-#messages{height:60vh;overflow-y:auto;padding:10px 0}
-.msg{background:#1f2c34;padding:10px;border-radius:10px;margin:8px 0;max-width:80%}
-.me{background:#005c4b;margin-left:auto}
-.small{font-size:12px;color:#aebac1}
-#logout{width:auto;padding:8px 14px;font-size:14px}
-.hidden{display:none}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#0b141a;color:#e9edef;margin:0}
+header{background:#1f2c34;padding:12px 16px;font-size:20px;font-weight:bold;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#00a884}
+.wrap{max-width:560px;margin:auto;padding:16px}
+input{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:none;background:#2a3942;color:#fff;font-size:16px}
+button{padding:13px;border:none;border-radius:10px;background:#00a884;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+.full{width:100%;margin:7px 0}.hidden{display:none!important}
+.user{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid #222d34;cursor:pointer}
+.user img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#00a884}
+.user small{color:#8696a0;display:block;margin-top:3px}
+#messages{height:62vh;overflow-y:auto;padding:14px;background:#0b141a}
+.msg{background:#1f2c34;padding:9px 12px;border-radius:10px;margin:7px 0;max-width:78%;width:fit-content;word-wrap:break-word}
+.me{background:#005c4b;margin-left:auto}.small{font-size:12px;color:#53bdeb;margin-bottom:3px}
+.msg img{max-width:230px;width:100%;border-radius:8px;display:block}
+.sendbar{display:flex;gap:8px;padding:10px;background:#1f2c34;position:sticky;bottom:0}
+.sendbar input{margin:0;border-radius:25px}.sendbar button{border-radius:50%;width:50px;height:50px;flex:none}
+#back{background:none;font-size:22px;padding:0 4px}#logout{margin-left:auto;padding:8px 13px;font-size:14px}
+#error{color:#f15c6d}.hint{color:#8696a0;font-size:13px}
 </style>
 </head>
 <body>
-<header><span>💬 KYLE CHAT</span><button id="logout" class="hidden">Toka</button></header>
 
-<div id="auth">
-<h2>Karibu KYLE CHAT</h2>
+<div id="auth" class="wrap">
+<h1>💬 KYLE CHAT</h1>
 <input id="name" placeholder="Jina lako">
 <input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password (herufi 6+)">
-<button id="signup">Jisajili</button>
-<button id="login">Ingia</button>
+<button class="full" id="signup">Jisajili</button>
+<button class="full" id="login">Ingia</button>
 <p id="error"></p>
 </div>
 
-<div id="chat" class="hidden">
-<div id="messages"></div>
-<input id="text" placeholder="Andika message...">
-<button id="send">Tuma ➤</button>
+<div id="home" class="hidden">
+<header>
+<img id="myPhoto" alt="">
+<span id="myName">KYLE CHAT</span>
+<button id="logout">Toka</button>
+</header>
+<div class="wrap">
+<p class="hint">Bonyeza picha yako juu kubadilisha profile picture. Bonyeza jina la mtu kuanza private chat.</p>
+<input id="search" placeholder="🔎 Tafuta mtu...">
+<div id="users"></div>
 </div>
+</div>
+
+<div id="chat" class="hidden">
+<header>
+<button id="back">←</button>
+<img id="chatPhoto" alt="">
+<span id="chatName"></span>
+</header>
+<div id="messages"></div>
+<div class="sendbar">
+<button id="photoBtn">📷</button>
+<input id="text" placeholder="Andika message...">
+<button id="send">➤</button>
+</div>
+</div>
+
+<input type="file" id="profileFile" accept="image/*" class="hidden">
+<input type="file" id="imageFile" accept="image/*" class="hidden">
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyD-GN76GR-9uyEzGM3upXJYmIcJ9Mmkvmc",
-  authDomain: "kyle-chat-3e347.firebaseapp.com",
-  projectId: "kyle-chat-3e347",
-  storageBucket: "kyle-chat-3e347.firebasestorage.app",
-  messagingSenderId: "164267030947",
-  appId: "1:164267030947:web:a4ee50a8b52d830b2c0216",
-  measurementId: "G-E2SW92W8QQ"
+const firebaseConfig={apiKey:"AIzaSyD-GN76GR-9uyEzGM3upXJYmIcJ9Mmkvmc",authDomain:"kyle-chat-3e347.firebaseapp.com",projectId:"kyle-chat-3e347",storageBucket:"kyle-chat-3e347.firebasestorage.app",messagingSenderId:"164267030947",appId:"1:164267030947:web:a4ee50a8b52d830b2c0216",measurementId:"G-E2SW92W8QQ"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const avatar=n=>"https://ui-avatars.com/api/?background=00a884&color=fff&name="+encodeURIComponent(n||"K");
+let me=null,currentChat=null,unsubMsg=null,allUsers=[];
+
+function compress(file,max=700){
+ return new Promise((res,rej)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.72));};
+  img.onerror=rej;img.src=url;
+ });
+}
+
+$("signup").onclick=async()=>{try{
+ const r=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+ await updateProfile(r.user,{displayName:$("name").value||"Mtumiaji"});
+ location.reload();
+}catch(e){$("error").textContent=e.message;}};
+
+$("login").onclick=async()=>{try{
+ await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+}catch(e){$("error").textContent=e.message;}};
+
+$("logout").onclick=()=>signOut(auth);
+$("myPhoto").onclick=()=>$("profileFile").click();
+
+$("profileFile").onchange=async e=>{
+ if(!e.target.files[0])return;
+ const photo=await compress(e.target.files[0],300);
+ await setDoc(doc(db,"users",me.uid),{photo},{merge:true});
+ $("myPhoto").src=photo;
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
+function show(id){["auth","home","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 
-$("signup").onclick = async () => {
-  try {
-    const r = await createUserWithEmailAndPassword(auth, $("email").value, $("password").value);
-    await updateProfile(r.user, {displayName: $("name").value || "Mtumiaji"});
-  } catch(e) { $("error").textContent = e.message; }
+function renderUsers(){
+ const q=$("search").value.toLowerCase(),box=$("users");box.innerHTML="";
+ const group=document.createElement("div");group.className="user";
+ group.innerHTML='<img src="'+avatar("Group")+'"><div><b>🌍 Group Chat</b><small>Watu wote</small></div>';
+ group.onclick=()=>openChat("group","🌍 Group Chat",avatar("Group"));
+ box.appendChild(group);
+ allUsers.filter(u=>u.uid!==me.uid && (u.name||"").toLowerCase().includes(q)).forEach(u=>{
+  const d=document.createElement("div");d.className="user";
+  d.innerHTML='<img><div><b></b><small></small></div>';
+  d.querySelector("img").src=u.photo||avatar(u.name);
+  d.querySelector("b").textContent=u.name||"Mtumiaji";
+  d.querySelector("small").textContent=u.email||"";
+  d.onclick=()=>openChat([me.uid,u.uid].sort().join("_"),u.name,u.photo||avatar(u.name));
+  box.appendChild(d);
+ });
+}
+$("search").oninput=renderUsers;
+
+function openChat(id,name,photo){
+ currentChat=id;$("chatName").textContent=name;$("chatPhoto").src=photo;show("chat");
+ if(unsubMsg)unsubMsg();
+ const ref=id==="group"?collection(db,"messages"):collection(db,"chats",id,"messages");
+ unsubMsg=onSnapshot(query(ref,orderBy("createdAt")),snap=>{
+  $("messages").innerHTML="";
+  snap.forEach(s=>{const m=s.data(),d=document.createElement("div");
+   d.className="msg"+(m.uid===me.uid?" me":"");
+   if(id==="group"&&m.uid!==me.uid){const n=document.createElement("div");n.className="small";n.textContent=m.name;d.appendChild(n);}
+   if(m.image){const i=document.createElement("img");i.src=m.image;d.appendChild(i);}
+   if(m.text){const t=document.createElement("div");t.textContent=m.text;d.appendChild(t);}
+   $("messages").appendChild(d);});
+  $("messages").scrollTop=$("messages").scrollHeight;
+ });
+}
+$("back").onclick=()=>show("home");
+
+async function send(data){
+ const ref=currentChat==="group"?collection(db,"messages"):collection(db,"chats",currentChat,"messages");
+ await addDoc(ref,{...data,name:me.displayName||me.email,uid:me.uid,createdAt:serverTimestamp()});
+}
+$("send").onclick=async()=>{const t=$("text").value.trim();if(!t)return;$("text").value="";await send({text:t});};
+$("text").onkeydown=e=>{if(e.key==="Enter")$("send").click();};
+$("photoBtn").onclick=()=>$("imageFile").click();
+$("imageFile").onchange=async e=>{
+ if(!e.target.files[0])return;
+ await send({image:await compress(e.target.files[0])});
 };
 
-$("login").onclick = async () => {
-  try { await signInWithEmailAndPassword(auth, $("email").value, $("password").value); }
-  catch(e) { $("error").textContent = e.message; }
-};
+onAuthStateChanged(auth,async user=>{
+ me=user;
+ if(!user){show("auth");return;}
+ show("home");
+ $("myName").textContent=user.displayName||"KYLE CHAT";
+ $("myPhoto").src=user.photoURL||avatar(user.displayName);
+ await setDoc(doc(db,"users",user.uid),{
+   uid:user.uid,name:user.displayName||"Mtumiaji",email:user.email
+ },{merge:true});
+ onSnapshot(collection(db,"users"),snap=>{
+   allUsers=snap.docs.map(d=>d.data());
+   const mine=allUsers.find(u=>u.uid===user.uid);
+   if(mine&&mine.photo)$("myPhoto").src=mine.photo;
+   renderUsers();
+ });
+});
+</script>
 
-$("logout").onclick = () => signOut(auth);
-
-$("send").onclick = async () => {
-  const text = $("text").value.trim();
-  if (!text) return;
-  $("text").value = "";
-  await addDoc(collection(db, "messages"), {
-    text,
-    name: auth.currentUser.displayName || auth.currentUser.email,
-    uid: auth.currentUser.uid,
-    createdAt: serverTimestamp()
-  });
-};
-
-onAuthStateChanged(auth, user => {
-  $("auth").classList.toggle("hidden", !!user);
-  $("chat").classList.toggle("hidden", !user);
-  $("logout").classList.toggle("hidden", !user);
-  if (!user) return;
-  const q = query(collection(db, "messages"), orderBy("createdAt"));
-  onSnapshot(q, snap => {
-    $("messages").innerHTML = "";
-    snap.forEach(doc => {
-      const m = doc.data();
-      const div = document.createElement("div");
-      div.className = "msg" + (m.uid === user.uid ? " me" : "");
-      div.innerHTML = "<div class='small'></div><div></div>";
-      div.children[0].textContent = m.name;
-      div.children[1].textContent = m.text;
-      $("messages").appendChild(div);
-    });
-    $("messages").scrollTop = $("messages").scrollHeight;
-  });
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const b = document.createElement("button");
+  b.textContent = "📲 Install KYLE CHAT";
+  b.style.cssText = "position:fixed;bottom:85px;left:50%;transform:translateX(-50%);z-index:99;padding:13px 20px;border:none;border-radius:25px;background:#00a884;color:#fff;font-weight:bold;font-size:16px";
+  b.onclick = async () => { installPrompt.prompt(); b.remove(); };
+  document.body.appendChild(b);
 });
 </script>
 </body>
