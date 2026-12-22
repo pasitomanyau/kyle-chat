@@ -205,7 +205,7 @@ async function setOnline(on){if(me)await setDoc(doc(db,"users2",me.uid),
 $("mLogout").onclick=async()=>{await setOnline(false);await signOut(auth);show("auth");};
 setInterval(()=>{if(me&&!document.hidden)setOnline(true);},20000);
 
-/* Home: chat zangu tu */
+/* Home */
 function row(photo,name,sub,onclick){const d=document.createElement("div");d.className="user";
 d.innerHTML="<img><div class='mid'><b></b><small></small></div>";
 d.querySelector("img").src=photo;d.querySelector("b").textContent=name;
@@ -393,10 +393,11 @@ $("messages").appendChild(d);});
 $("messages").scrollTop=$("messages").scrollHeight;}
 async function sendAI(t){if(!t)return;
 aiMsgs.push({from:"me",text:t},{from:"ai",text:"Inafikiria..."});renderAI();
-try{if(!AI_KEY||AI_KEY.includes("WEKA"))
+try{const key=AI_KEY.trim();
+if(!key||key.includes("WEKA"))
 throw new Error("Weka Gemini API key kwenye AI_KEY kwanza.");
-const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":AI_KEY},
+const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
 body:JSON.stringify({
 systemInstruction:{parts:[{text:"Wewe ni KYLE AI. Jibu kwa lugha ya mtumiaji, kwa ufupi."}]},
 contents:aiMsgs.filter(m=>m.text!=="Inafikiria...")
