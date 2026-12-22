@@ -131,7 +131,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,arrayUnion,query,where,orderBy,onSnapshot,serverTimestamp,deleteField}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const AI_KEY="AQ.Ab8RN6KyCgOQpdU5y8-uS7RS_b_XDZq6Sax8PkCT1_uJxPe6Yg";
+const AI_KEY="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";
 const cfg={apiKey:"AIzaSyD-GN76GR-9uyEzGM3upXJYmIcJ9Mmkvmc",authDomain:"kyle-chat-3e347.firebaseapp.com",projectId:"kyle-chat-3e347",storageBucket:"kyle-chat-3e347.firebasestorage.app",messagingSenderId:"164267030947",appId:"1:164267030947:web:a4ee50a8b52d830b2c0216"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$ =id=>document.getElementById(id);
 const avatar=n=>"https://ui-avatars.com/api/?background=00a884&color=fff&name="+encodeURIComponent(n||"K");
@@ -360,32 +360,34 @@ URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.72));};
 img.onerror=rej;img.src=url;});}
 $("photoBtn").onclick=()=>$("mediaFile").click();
 $("mediaFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-const vo=$("viewOnce").checked;
-if(f.type.startsWith("image/"))await sendObj({kind:"image",data:await compress(f)},vo);
+const vOnce=$("viewOnce").checked;
+if(f.type.startsWith("image/"))await sendObj({kind:"image",data:await compress(f)},vOnce);
 else if(f.type.startsWith("video/")){
 if(f.size>600000){alert("Video ni kubwa mno, tumia fupi zaidi.");return;}
-const r=new FileReader();r.onload=()=>sendObj({kind:"video",data:r.result},vo);
+const r=new FileReader();
+r.onload=()=>sendObj({kind:"video",data:r.result},vOnce);
 r.readAsDataURL(f);}
 e.target.value="";};
 let recorder=null,chunks=[];
 $("mic").onclick=async()=>{
 if(recorder&&recorder.state==="recording"){recorder.stop();return;}
 try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-recorder=new MediaRecorder(stream);chunks=[];const vo=$("viewOnce").checked;
+recorder=new MediaRecorder(stream);chunks=[];const vOnce=$("viewOnce").checked;
 recorder.ondataavailable=e=>chunks.push(e.data);
 recorder.onstop=()=>{$("mic").classList.remove("rec");
 stream.getTracks().forEach(t=>t.stop());
 const blob=new Blob(chunks,{type:recorder.mimeType});
 if(blob.size>600000){alert("Voice ni ndefu mno.");return;}
-const r=new FileReader();r.onload=()=>sendObj({kind:"audio",data:r.result},vo);
+const r=new FileReader();
+r.onload=()=>sendObj({kind:"audio",data:r.result},vOnce);
 r.readAsDataURL(blob);};
 recorder.start();$("mic").classList.add("rec");}
 catch(e){alert("Ruhusu microphone kwanza.");}};
 
-/* KYLE AI */
+/* KYLE AI - OpenRouter */
 function openAI(){cur="ai";curType="ai";curData=null;
 $("chatName").textContent="🤖 KYLE AI";$("chatPhoto").src=avatar("AI");
-$("typing").textContent="Gemini";show("chat");renderAI();}
+$("typing").textContent="OpenRouter";show("chat");renderAI();}
 function renderAI(){$("messages").innerHTML="";
 aiMsgs.forEach(m=>{const d=document.createElement("div");
 d.className="msg"+(m.from==="me"?" me":"");d.textContent=m.text;
@@ -395,16 +397,17 @@ async function sendAI(t){if(!t)return;
 aiMsgs.push({from:"me",text:t},{from:"ai",text:"Inafikiria..."});renderAI();
 try{const key=AI_KEY.trim();
 if(!key||key.includes("WEKA"))
-throw new Error("Weka Gemini API key kwenye AI_KEY kwanza.");
-const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-body:JSON.stringify({
-systemInstruction:{parts:[{text:"Wewe ni KYLE AI. Jibu kwa lugha ya mtumiaji, kwa ufupi."}]},
-contents:aiMsgs.filter(m=>m.text!=="Inafikiria...")
-.map(m=>({role:m.from==="me"?"user":"model",parts:[{text:m.text}]}))})});
-const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Gemini error");
+throw new Error("Weka OpenRouter API key kwenye AI_KEY kwanza.");
+const r=await fetch("https://openrouter.ai/api/v1/chat/completions",
+{method:"POST",headers:{"Content-Type":"application/json",
+"Authorization":"Bearer "+key},
+body:JSON.stringify({model:"openrouter/free",
+messages:[{role:"system",content:"Wewe ni KYLE AI. Jibu kwa lugha ya mtumiaji, kwa ufupi."},
+...aiMsgs.filter(m=>m.text!=="Inafikiria...")
+.map(m=>({role:m.from==="me"?"user":"assistant",content:m.text}))]})});
+const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"OpenRouter error");
 aiMsgs[aiMsgs.length-1].text=
-j.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||"Sikupata jibu.";}
+j.choices?.[0]?.message?.content||"Sikupata jibu.";}
 catch(e){aiMsgs[aiMsgs.length-1].text="⚠️ "+e.message;}renderAI();}
 
 /* Status + profile */
