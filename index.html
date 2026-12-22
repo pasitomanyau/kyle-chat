@@ -1,6 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kyle Chat</title><meta name="theme-color" content="#0b141a">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#0b141a;--panel:#1f2c34;--panel2:#111b21;--text:#e9edef;--muted:#8696a0;--green:#25d366;--me:#005c4b}
 body.light{--bg:#f0f2f5;--panel:#fff;--panel2:#fff;--text:#111b21;--muted:#667781;--me:#d9fdd3}
@@ -131,13 +132,12 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,arrayUnion,query,where,orderBy,onSnapshot,serverTimestamp,deleteField}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const AI_KEY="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";
 const cfg={apiKey:"AIzaSyD-GN76GR-9uyEzGM3upXJYmIcJ9Mmkvmc",authDomain:"kyle-chat-3e347.firebaseapp.com",projectId:"kyle-chat-3e347",storageBucket:"kyle-chat-3e347.firebasestorage.app",messagingSenderId:"164267030947",appId:"1:164267030947:web:a4ee50a8b52d830b2c0216"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$ =id=>document.getElementById(id);
 const avatar=n=>"https://ui-avatars.com/api/?background=00a884&color=fff&name="+encodeURIComponent(n||"K");
 let me=null,cur=null,curType="chat",curData=null,unsub=null,users={},myChats=[],myGroups=[],myPhoto="";
-let myPhone=localStorage.getItem("kylePhone2")||"",replyTo=null,agreed=localStorage.getItem("kyleAgreed2")==="1";
-let aiMsgs=[{from:"ai",text:"Habari! Mimi ni KYLE AI 🤖 Niulize chochote."}];
+let myPhone=localStorage.getItem("kylePhone2")||"",replyTo=null,pendingOnce=false;
+let agreed=localStorage.getItem("kyleAgreed2")==="1";
 
 function show(id){["welcome","auth","home","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
 $("nav").classList.toggle("hidden",id!=="home");$("menu").classList.add("hidden");}
@@ -211,7 +211,6 @@ d.innerHTML="<img><div class='mid'><b></b><small></small></div>";
 d.querySelector("img").src=photo;d.querySelector("b").textContent=name;
 d.querySelector("small").textContent=sub;d.onclick=onclick;return d;}
 async function renderHome(){const box=$("users");box.innerHTML="";
-box.appendChild(row(avatar("KYLE AI"),"🤖 KYLE AI","Uliza chochote",()=>openAI()));
 for(const c of myChats){const other=c.members.find(x=>x!==me.uid);
 if(!users[other]){const s=await getDoc(doc(db,"users2",other));
 if(s.exists())users[other]=s.data();}
@@ -339,17 +338,17 @@ del.onclick=async()=>{if(confirm("Delete?"))await deleteDoc(s.ref);};meta.append
 d.appendChild(meta);$("messages").appendChild(d);
 if(m.uid!==me.uid&&!(m.seenBy||[]).includes(me.uid))
 updateDoc(s.ref,{seenBy:arrayUnion(me.uid)}).catch(()=>{});}
-async function sendObj(obj,viewOnce=false){
-if(curType==="ai")return sendAI(obj.text||"");
+async function sendObj(obj){
 if(!canSend()){alert("Channel hii mmiliki tu ndiye anatuma.");return;}
+const onceFlag=pendingOnce;pendingOnce=false;
 const e=await encryptObj(obj);
 if(!e){alert("Encryption haijawa tayari. Mwenzako afungue app mpya kwanza.");return;}
 const p={...e,name:me.displayName||myPhone,uid:me.uid,seenBy:[me.uid],
-openedBy:[],viewOnce:!!viewOnce,createdAt:serverTimestamp()};
+openedBy:[],viewOnce:onceFlag,createdAt:serverTimestamp()};
 if(replyTo)p.reply=replyTo;await addDoc(msgRef(),p);
 replyTo=null;$("replyBar").classList.add("hidden");$("viewOnce").checked=false;}
 $("send").onclick=async()=>{const t=$("text").value.trim();if(!t)return;
-$("text").value="";await sendObj({kind:"text",text:t});};
+$("text").value="";pendingOnce=false;await sendObj({kind:"text",text:t});};
 $("text").onkeydown=e=>{if(e.key==="Enter")$("send").click();};
 function compress(file){return new Promise((res,rej)=>{
 const img=new Image(),url=URL.createObjectURL(file);
@@ -360,55 +359,29 @@ URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.72));};
 img.onerror=rej;img.src=url;});}
 $("photoBtn").onclick=()=>$("mediaFile").click();
 $("mediaFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-const vOnce=$("viewOnce").checked;
-if(f.type.startsWith("image/"))await sendObj({kind:"image",data:await compress(f)},vOnce);
+pendingOnce=$("viewOnce").checked;
+if(f.type.startsWith("image/"))await sendObj({kind:"image",data:await compress(f)});
 else if(f.type.startsWith("video/")){
 if(f.size>600000){alert("Video ni kubwa mno, tumia fupi zaidi.");return;}
 const r=new FileReader();
-r.onload=()=>sendObj({kind:"video",data:r.result},vOnce);
+r.onload=()=>{sendObj({kind:"video",data:r.result});};
 r.readAsDataURL(f);}
 e.target.value="";};
 let recorder=null,chunks=[];
 $("mic").onclick=async()=>{
 if(recorder&&recorder.state==="recording"){recorder.stop();return;}
 try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-recorder=new MediaRecorder(stream);chunks=[];const vOnce=$("viewOnce").checked;
+recorder=new MediaRecorder(stream);chunks=[];pendingOnce=$("viewOnce").checked;
 recorder.ondataavailable=e=>chunks.push(e.data);
 recorder.onstop=()=>{$("mic").classList.remove("rec");
 stream.getTracks().forEach(t=>t.stop());
 const blob=new Blob(chunks,{type:recorder.mimeType});
 if(blob.size>600000){alert("Voice ni ndefu mno.");return;}
 const r=new FileReader();
-r.onload=()=>sendObj({kind:"audio",data:r.result},vOnce);
+r.onload=()=>{sendObj({kind:"audio",data:r.result});};
 r.readAsDataURL(blob);};
 recorder.start();$("mic").classList.add("rec");}
 catch(e){alert("Ruhusu microphone kwanza.");}};
-
-/* KYLE AI - OpenRouter */
-function openAI(){cur="ai";curType="ai";curData=null;
-$("chatName").textContent="🤖 KYLE AI";$("chatPhoto").src=avatar("AI");
-$("typing").textContent="OpenRouter";show("chat");renderAI();}
-function renderAI(){$("messages").innerHTML="";
-aiMsgs.forEach(m=>{const d=document.createElement("div");
-d.className="msg"+(m.from==="me"?" me":"");d.textContent=m.text;
-$("messages").appendChild(d);});
-$("messages").scrollTop=$("messages").scrollHeight;}
-async function sendAI(t){if(!t)return;
-aiMsgs.push({from:"me",text:t},{from:"ai",text:"Inafikiria..."});renderAI();
-try{const key=AI_KEY.trim();
-if(!key||key.includes("WEKA"))
-throw new Error("Weka OpenRouter API key kwenye AI_KEY kwanza.");
-const r=await fetch("https://openrouter.ai/api/v1/chat/completions",
-{method:"POST",headers:{"Content-Type":"application/json",
-"Authorization":"Bearer "+key},
-body:JSON.stringify({model:"openrouter/free",
-messages:[{role:"system",content:"Wewe ni KYLE AI. Jibu kwa lugha ya mtumiaji, kwa ufupi."},
-...aiMsgs.filter(m=>m.text!=="Inafikiria...")
-.map(m=>({role:m.from==="me"?"user":"assistant",content:m.text}))]})});
-const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"OpenRouter error");
-aiMsgs[aiMsgs.length-1].text=
-j.choices?.[0]?.message?.content||"Sikupata jibu.";}
-catch(e){aiMsgs[aiMsgs.length-1].text="⚠️ "+e.message;}renderAI();}
 
 /* Status + profile */
 $("postStatus").onclick=async()=>{const t=$("statusText").value.trim();if(!t)return;
