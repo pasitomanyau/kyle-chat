@@ -131,7 +131,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,arrayUnion,query,where,orderBy,onSnapshot,serverTimestamp,deleteField}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const AI_KEY="AQ.Ab8RN6LjnQ3x7Z8Fyy8ZiFQ4K0LgBJGhmj80QY1eK4ok3uhEKw";
+const AI_KEY="AQ.Ab8RN6KyCgOQpdU5y8-uS7RS_b_XDZq6Sax8PkCT1_uJxPe6Yg";
 const cfg={apiKey:"AIzaSyD-GN76GR-9uyEzGM3upXJYmIcJ9Mmkvmc",authDomain:"kyle-chat-3e347.firebaseapp.com",projectId:"kyle-chat-3e347",storageBucket:"kyle-chat-3e347.firebasestorage.app",messagingSenderId:"164267030947",appId:"1:164267030947:web:a4ee50a8b52d830b2c0216"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$ =id=>document.getElementById(id);
 const avatar=n=>"https://ui-avatars.com/api/?background=00a884&color=fff&name="+encodeURIComponent(n||"K");
