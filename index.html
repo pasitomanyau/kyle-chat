@@ -2198,7 +2198,7 @@ const pin=prompt("🔐 Weka App Lock PIN:");
 if(pin!==appPin){alert("PIN si sahihi.");await signOut(auth);return;}
 sessionStorage.setItem("kyleUnlocked","1");}
 myUsername=user.email.split("@")[0];
-const _us=await getDoc(doc(db,"users3",user.uid));if(!_us.exists())await setDoc(doc(db,"users3",user.uid),{username:myUsername,displayName:myUsername,email:user.email,photoURL:"",online:true,lastSeen:Date.now(),createdAt:Date.now()});
+try{const _us=await getDoc(doc(db,"users3",user.uid));if(!_us.exists())await setDoc(doc(db,"users3",user.uid),{username:myUsername,displayName:myUsername,email:user.email,photoURL:"",online:true,lastSeen:Date.now(),createdAt:Date.now()});}catch(e){alert("Backfill: "+e.message)}
 localStorage.setItem("kyleUsername",myUsername);
 agreed=true;localStorage.setItem("kyleAgreed3","1");
 window.myDisplayName=user.displayName||myUsername;
