@@ -2215,4 +2215,18 @@ await registerDevice();
 listenMine();listenStatuses();listenReels();listenCalls();
 await handleInviteLink();});
 </script>
+<script>
+window.addEventListener("error",function(e){
+alert("ERROR: "+e.message+"\nLine: "+e.lineno);
+});
+setTimeout(function(){
+var ids=["welcome","auth","home","downloadPage"];
+var anyVisible=ids.some(function(id){
+return !document.getElementById(id).classList.contains("hidden");
+});
+if(!anyVisible){
+document.getElementById("auth").classList.remove("hidden");
+}
+},5000);
+</script>
 </body></html>
