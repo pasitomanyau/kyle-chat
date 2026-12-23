@@ -2131,7 +2131,7 @@ $("gTtt").onclick=()=>{
 let board=Array(9).fill("");
 const draw=()=>{const w=winner(board);
 $("gameBox").innerHTML="<p>"+
-(w?w==="draw"?"Sare!":w==="X"?"Umeshinda 🎉":"AI imeshinda"):"Zamu yako")+
+(w?(w==="draw"?"Sare!":w==="X"?"Umeshinda 🎉":"AI imeshinda"):"Zamu yako")+
 "</p><div class='ttt'>"+board.map((v,i)=>
 "<button data-cell='"+i+"'>"+v+"</button>").join("")+"</div>";
 document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{
