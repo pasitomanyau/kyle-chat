@@ -671,7 +671,7 @@ allUsers.forEach(u=>users[u.uid]=u);
 const mine=allUsers.find(u=>u.uid===me.uid);
 if(mine){myBlocked=mine.blocked||[];myPhoto=mine.photo||myPhoto;
 myBio=mine.bio||"";myNote=mine.note||"";}
-renderHome();renderStatuses();});
+renderHome();renderStatuses();},e=>alert("Users error: "+e.message));
 onSnapshot(query(collection(db,"chats3"),where("members","array-contains",me.uid)),
 s=>{myChats=s.docs.map(d=>({id:d.id,...d.data()}));renderHome();});
 onSnapshot(query(collection(db,"communities3"),where("members","array-contains",me.uid)),
